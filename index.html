@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Samuel Felipi — Engenharia de Estruturas Metálicas</title>
+  <meta name="description" content="Projetos de estruturas metálicas com cálculo de esforços, memorial de cálculo e ART. Atendimento remoto para todo o Brasil. Galpões, mezaninos, coberturas e estruturas industriais." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --steel:    #1C2026;
+      --forge:    #111418;
+      --plate:    #2A3140;
+      --seam:     #3D4A5C;
+      --spark:    #E07B2A;
+      --spark-lt: #F59040;
+      --mist:     #8A96A8;
+      --light:    #D6DCE6;
+      --white:    #F0F4FA;
+      --ff-head:  'Barlow Condensed', sans-serif;
+      --ff-body:  'Inter', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--forge);
+      color: var(--light);
+      font-family: var(--ff-body);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ─── NOISE TEXTURE OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.6;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 5vw;
+      background: rgba(17,20,24,0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--seam);
+    }
+    .logo {
+      font-family: var(--ff-head);
+      font-size: 1.25rem; font-weight: 700; letter-spacing: .08em;
+      color: var(--white); text-transform: uppercase; text-decoration: none;
+    }
+    .logo span { color: var(--spark); }
+    nav a.nav-cta {
+      font-family: var(--ff-body); font-size: .85rem; font-weight: 600;
+      color: var(--forge); background: var(--spark);
+      padding: 9px 20px; border-radius: 3px; text-decoration: none;
+      letter-spacing: .04em; transition: background .2s;
+    }
+    nav a.nav-cta:hover { background: var(--spark-lt); }
+
+    /* ─── HERO ─── */
+    #hero {
+      position: relative; min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 120px 5vw 80px;
+      overflow: hidden;
+    }
+    .hero-grid-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(61,74,92,.18) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(61,74,92,.18) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 40%, black 30%, transparent 100%);
+    }
+    .hero-accent {
+      position: absolute; right: -120px; top: 50%; transform: translateY(-50%);
+      width: 700px; height: 700px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(224,123,42,.12) 0%, transparent 70%);
+      z-index: 0; pointer-events: none;
+    }
+
+    /* Two-column hero layout */
+    .hero-inner {
+      position: relative; z-index: 1;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 56px;
+      align-items: center;
+    }
+    .hero-content { position: relative; z-index: 1; }
+
+    /* ─── VIDEO SLOT ─── */
+    .hero-media {
+      position: relative;
+      border-radius: 4px;
+      overflow: hidden;
+      /* aspect-ratio drives height — 16/9 for landscape video */
+      aspect-ratio: 16 / 9;
+      background: var(--plate);
+      border: 1px solid var(--seam);
+      box-shadow: 0 24px 64px rgba(0,0,0,.55);
+    }
+    /* Orange corner accent */
+    .hero-media::before {
+      content: '';
+      position: absolute; top: -1px; left: -1px;
+      width: 48px; height: 3px;
+      background: var(--spark); z-index: 2;
+    }
+    .hero-media::after {
+      content: '';
+      position: absolute; top: -1px; left: -1px;
+      width: 3px; height: 48px;
+      background: var(--spark); z-index: 2;
+    }
+
+    /* The actual <video> tag */
+    .hero-media video {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Placeholder shown when video is absent */
+    .hero-media-placeholder {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 16px;
+      color: var(--seam);
+    }
+    .hero-media-placeholder svg {
+      width: 52px; height: 52px; opacity: .35;
+    }
+    .hero-media-placeholder p {
+      font-family: var(--ff-head); font-size: .85rem; font-weight: 600;
+      letter-spacing: .14em; text-transform: uppercase; opacity: .4;
+      text-align: center; max-width: 220px; line-height: 1.5;
+    }
+    /* Play button overlay — only visible when video is present */
+    .hero-media-overlay {
+      position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(135deg, rgba(17,20,24,.18) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    @media (max-width: 900px) {
+      .hero-inner {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+      .hero-media {
+        aspect-ratio: 16 / 9;
+        order: -1; /* video acima do texto no mobile */
+      }
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: var(--ff-head); font-size: .9rem; font-weight: 600;
+      letter-spacing: .15em; text-transform: uppercase; color: var(--spark);
+      margin-bottom: 24px;
+    }
+    .eyebrow::before {
+      content: ''; display: block; width: 28px; height: 2px; background: var(--spark);
+    }
+    h1 {
+      font-family: var(--ff-head); font-size: clamp(3rem, 7vw, 5.5rem);
+      font-weight: 800; line-height: 1.0; letter-spacing: .01em;
+      text-transform: uppercase; color: var(--white);
+      margin-bottom: 28px;
+    }
+    h1 em { font-style: normal; color: var(--spark); }
+    .hero-sub {
+      font-size: 1.1rem; color: var(--mist); max-width: 540px;
+      line-height: 1.7; margin-bottom: 44px;
+    }
+    .hero-ctas { display: flex; gap: 16px; flex-wrap: wrap; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--spark); color: var(--forge);
+      font-family: var(--ff-body); font-weight: 700; font-size: 1rem;
+      padding: 16px 32px; border-radius: 3px; text-decoration: none;
+      letter-spacing: .03em; transition: background .2s, transform .15s;
+    }
+    .btn-primary:hover { background: var(--spark-lt); transform: translateY(-2px); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 10px;
+      border: 1.5px solid var(--seam); color: var(--light);
+      font-family: var(--ff-body); font-weight: 500; font-size: 1rem;
+      padding: 16px 32px; border-radius: 3px; text-decoration: none;
+      letter-spacing: .03em; transition: border-color .2s, color .2s;
+    }
+    .btn-secondary:hover { border-color: var(--spark); color: var(--spark); }
+    .hero-trust {
+      margin-top: 64px; padding-top: 32px;
+      border-top: 1px solid var(--seam);
+      display: flex; gap: 40px; flex-wrap: wrap;
+    }
+    .trust-item { display: flex; flex-direction: column; }
+    .trust-num {
+      font-family: var(--ff-head); font-size: 2.2rem; font-weight: 800;
+      color: var(--white); line-height: 1;
+    }
+    .trust-num span { color: var(--spark); }
+    .trust-label { font-size: .8rem; color: var(--mist); letter-spacing: .05em; text-transform: uppercase; margin-top: 4px; }
+
+    /* ─── SECTIONS SHARED ─── */
+    section { position: relative; padding: 96px 5vw; }
+    .section-label {
+      font-family: var(--ff-head); font-size: .85rem; font-weight: 700;
+      letter-spacing: .2em; text-transform: uppercase; color: var(--spark);
+      margin-bottom: 12px; display: block;
+    }
+    h2 {
+      font-family: var(--ff-head); font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800; text-transform: uppercase; color: var(--white);
+      line-height: 1.1; margin-bottom: 16px;
+    }
+    .section-intro {
+      color: var(--mist); font-size: 1.05rem; max-width: 560px; line-height: 1.7;
+    }
+
+    /* ─── SERVICES ─── */
+    #servicos { background: var(--steel); }
+    #servicos::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--seam), transparent);
+    }
+    .services-header { margin-bottom: 56px; }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2px;
+    }
+    .service-card {
+      background: var(--plate);
+      padding: 36px 32px;
+      border-bottom: 3px solid transparent;
+      transition: border-color .25s, background .25s;
+      cursor: default;
+    }
+    .service-card:hover { border-color: var(--spark); background: #2E3847; }
+    .service-icon {
+      width: 44px; height: 44px; margin-bottom: 20px;
+      color: var(--spark);
+    }
+    .service-card h3 {
+      font-family: var(--ff-head); font-size: 1.4rem; font-weight: 700;
+      text-transform: uppercase; color: var(--white); margin-bottom: 10px;
+      letter-spacing: .04em;
+    }
+    .service-card p { color: var(--mist); font-size: .95rem; line-height: 1.65; }
+    .service-tag {
+      display: inline-block; margin-top: 16px;
+      font-size: .75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+      color: var(--spark); border: 1px solid rgba(224,123,42,.35); padding: 4px 10px; border-radius: 2px;
+    }
+
+    /* ─── WHY ─── */
+    #diferenciais { background: var(--forge); }
+    .diff-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px 80px;
+      margin-top: 56px;
+    }
+    .diff-item {}
+    .diff-num {
+      font-family: var(--ff-head); font-size: 3.5rem; font-weight: 800;
+      color: rgba(224,123,42,.15); line-height: 1; letter-spacing: -.02em;
+    }
+    .diff-title {
+      font-family: var(--ff-head); font-size: 1.2rem; font-weight: 700;
+      text-transform: uppercase; color: var(--white); margin: 4px 0 8px;
+      letter-spacing: .05em;
+    }
+    .diff-desc { color: var(--mist); font-size: .95rem; line-height: 1.65; }
+
+    /* ─── PORTFOLIO ─── */
+    #portfolio { background: var(--steel); }
+    #portfolio::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--seam), transparent);
+    }
+    .portfolio-header {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      flex-wrap: wrap; gap: 24px; margin-bottom: 48px;
+    }
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto auto;
+      gap: 3px;
+    }
+    .portfolio-item {
+      position: relative; overflow: hidden;
+      aspect-ratio: 4/3; background: var(--plate);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .portfolio-item:first-child {
+      grid-column: span 2; aspect-ratio: 16/9;
+    }
+    .portfolio-placeholder {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 12px; padding: 24px;
+      text-align: center; color: var(--seam);
+    }
+    .portfolio-placeholder svg { width: 40px; height: 40px; opacity: .4; }
+    .portfolio-placeholder span {
+      font-family: var(--ff-head); font-size: .85rem; letter-spacing: .1em;
+      text-transform: uppercase; opacity: .5;
+    }
+    .portfolio-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(17,20,24,.9) 0%, transparent 60%);
+      opacity: 0; transition: opacity .3s;
+      display: flex; align-items: flex-end; padding: 20px;
+    }
+    .portfolio-item:hover .portfolio-overlay { opacity: 1; }
+    .portfolio-overlay-text {
+      font-family: var(--ff-head); font-size: 1rem; font-weight: 700;
+      text-transform: uppercase; color: var(--white); letter-spacing: .06em;
+    }
+    .portfolio-note {
+      margin-top: 20px; font-size: .85rem; color: var(--mist);
+      text-align: center; font-style: italic;
+    }
+
+    /* ─── PROCESS ─── */
+    #processo { background: var(--forge); }
+    .process-steps {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0; margin-top: 56px; position: relative;
+    }
+    .process-steps::before {
+      content: ''; position: absolute; top: 28px; left: 10%; right: 10%;
+      height: 1px; background: var(--seam); z-index: 0;
+    }
+    .process-step {
+      position: relative; z-index: 1; padding: 0 24px;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+    }
+    .step-dot {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: var(--plate); border: 2px solid var(--seam);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px; flex-shrink: 0; transition: border-color .3s;
+    }
+    .process-step:hover .step-dot { border-color: var(--spark); }
+    .step-num {
+      font-family: var(--ff-head); font-size: 1.3rem; font-weight: 800;
+      color: var(--spark);
+    }
+    .step-title {
+      font-family: var(--ff-head); font-size: 1.05rem; font-weight: 700;
+      text-transform: uppercase; color: var(--white); letter-spacing: .05em;
+      margin-bottom: 8px;
+    }
+    .step-desc { font-size: .88rem; color: var(--mist); line-height: 1.55; }
+
+    /* ─── CONTACT ─── */
+    #contato { background: var(--steel); }
+    #contato::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--seam), transparent);
+    }
+    .contact-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 80px; align-items: start; margin-top: 56px;
+    }
+    .contact-left h3 {
+      font-family: var(--ff-head); font-size: 1.8rem; font-weight: 800;
+      text-transform: uppercase; color: var(--white); margin-bottom: 16px;
+    }
+    .contact-left p { color: var(--mist); line-height: 1.7; margin-bottom: 32px; }
+    .contact-detail {
+      display: flex; align-items: center; gap: 14px;
+      margin-bottom: 18px; color: var(--light); font-size: .95rem;
+    }
+    .contact-detail svg { color: var(--spark); flex-shrink: 0; }
+    .contact-detail a { color: var(--light); text-decoration: none; }
+    .contact-detail a:hover { color: var(--spark); }
+
+    /* FORM */
+    .contact-form { display: flex; flex-direction: column; gap: 16px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label {
+      font-size: .8rem; font-weight: 600; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--mist);
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      background: var(--plate); border: 1px solid var(--seam);
+      color: var(--white); font-family: var(--ff-body); font-size: .95rem;
+      padding: 12px 16px; border-radius: 3px; outline: none;
+      transition: border-color .2s;
+      -webkit-appearance: none;
+    }
+    .form-group select {
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%238A96A8' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 40px;
+    }
+    .form-group select option { background: var(--plate); }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color: var(--spark); }
+    .form-group textarea { resize: vertical; min-height: 110px; }
+    .form-group input::placeholder,
+    .form-group textarea::placeholder { color: var(--seam); }
+    .btn-submit {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      background: var(--spark); color: var(--forge);
+      font-family: var(--ff-body); font-weight: 700; font-size: 1rem;
+      padding: 16px 32px; border-radius: 3px; border: none; cursor: pointer;
+      letter-spacing: .03em; transition: background .2s, transform .15s;
+      text-align: center;
+    }
+    .btn-submit:hover { background: var(--spark-lt); transform: translateY(-2px); }
+    .form-note { font-size: .8rem; color: var(--mist); text-align: center; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--forge); padding: 32px 5vw;
+      border-top: 1px solid var(--seam);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .footer-logo {
+      font-family: var(--ff-head); font-size: 1rem; font-weight: 700;
+      letter-spacing: .08em; text-transform: uppercase;
+      color: var(--white); text-decoration: none;
+    }
+    .footer-logo span { color: var(--spark); }
+    .footer-copy { font-size: .8rem; color: var(--mist); }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { font-size: .85rem; color: var(--mist); text-decoration: none; transition: color .2s; }
+    .footer-links a:hover { color: var(--spark); }
+
+    /* ─── WHATSAPP FLOAT ─── */
+    .whatsapp-float {
+      position: fixed; bottom: 28px; right: 28px; z-index: 200;
+      width: 58px; height: 58px; border-radius: 50%;
+      background: #25D366; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 20px rgba(37,211,102,.4);
+      text-decoration: none; transition: transform .2s, box-shadow .2s;
+    }
+    .whatsapp-float:hover { transform: scale(1.1); box-shadow: 0 6px 28px rgba(37,211,102,.55); }
+    .whatsapp-float svg { width: 30px; height: 30px; fill: white; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 768px) {
+      h1 { font-size: 2.8rem; }
+      .diff-grid { grid-template-columns: 1fr; gap: 32px; }
+      .portfolio-grid { grid-template-columns: 1fr 1fr; }
+      .portfolio-item:first-child { grid-column: span 2; }
+      .contact-grid { grid-template-columns: 1fr; gap: 48px; }
+      .form-row { grid-template-columns: 1fr; }
+      .process-steps::before { display: none; }
+      .hero-trust { gap: 24px; }
+    }
+    @media (max-width: 480px) {
+      .portfolio-grid { grid-template-columns: 1fr; }
+      .portfolio-item:first-child { grid-column: span 1; }
+      .hero-ctas { flex-direction: column; }
+      .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#hero" class="logo">Samuel <span>Felipi</span></a>
+    <a href="#contato" class="nav-cta">Solicitar Orçamento</a>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-grid-bg"></div>
+    <div class="hero-accent"></div>
+
+    <div class="hero-inner">
+
+      <!-- TEXTO -->
+      <div class="hero-content">
+        <div class="eyebrow">Engenharia de Estruturas Metálicas</div>
+        <h1>Cálculo que<br>sustenta o seu<br><em>projeto.</em></h1>
+        <p class="hero-sub">
+          Projeto técnico completo para galpões, coberturas e estruturas industriais — com cálculo de esforços, memorial de cálculo e ART. Atendimento remoto para todo o Brasil.
+        </p>
+        <div class="hero-ctas">
+          <a href="#contato" class="btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Solicitar Orçamento
+          </a>
+          <a href="#servicos" class="btn-secondary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 8 12 12 14 14"/></svg>
+            Ver Serviços
+          </a>
+        </div>
+        <div class="hero-trust">
+          <div class="trust-item">
+            <span class="trust-num">100<span>%</span></span>
+            <span class="trust-label">Documentação Técnica</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-num">ART</span>
+            <span class="trust-label">Inclusa em todo projeto</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-num">BR</span>
+            <span class="trust-label">Atendimento Nacional</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- VÍDEO / MÍDIA -->
+      <!--
+        COMO USAR:
+        1. Coloque o arquivo de vídeo na mesma pasta do index.html
+        2. Descomente a tag <video> abaixo e preencha o src
+        3. Formatos recomendados: .mp4 (H.264) + .webm como fallback
+
+        Para usar uma IMAGEM ao invés de vídeo, substitua toda a div.hero-media por:
+        <div class="hero-media">
+          <img src="foto-do-projeto.jpg" alt="Estrutura metálica" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+        </div>
+      -->
+      <div class="hero-media">
+
+        <!--
+        <video autoplay muted loop playsinline poster="thumbnail.jpg">
+          <source src="video-estrutura.mp4" type="video/mp4">
+          <source src="video-estrutura.webm" type="video/webm">
+        </video>
+        -->
+
+        <div class="hero-media-overlay"></div>
+        <div class="hero-media-placeholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+          <p>Insira aqui um vídeo ou foto do projeto</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SERVIÇOS -->
+  <section id="servicos">
+    <div class="services-header">
+      <span class="section-label">O que eu faço</span>
+      <h2>Serviços</h2>
+      <p class="section-intro">Projetos técnicos completos para quem precisa de engenharia séria — sem burocracia de grandes escritórios.</p>
+    </div>
+    <div class="services-grid">
+
+      <div class="service-card">
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="2" y="3" width="20" height="14" rx="1"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+        </svg>
+        <h3>Cálculo Estrutural</h3>
+        <p>Dimensionamento completo com análise de cargas, esforços e deformações segundo as normas ABNT. Resultado: estrutura segura e otimizada em peso.</p>
+        <span class="service-tag">ABNT NBR 8681 / 6118</span>
+      </div>
+
+      <div class="service-card">
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+        <h3>Memorial de Cálculo</h3>
+        <p>Documento técnico detalhado com todas as hipóteses, premissas e resultados do projeto. Exigido por prefeituras, CREA e fiscalizações.</p>
+        <span class="service-tag">Laudo Completo</span>
+      </div>
+
+      <div class="service-card">
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        <h3>ART — Responsabilidade Técnica</h3>
+        <p>Anotação de Responsabilidade Técnica registrada no CREA. Cobertura legal para o seu projeto, obrigatória para obras e instalações industriais.</p>
+        <span class="service-tag">Registro CREA</span>
+      </div>
+
+      <div class="service-card">
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <polygon points="3 9 12 2 21 9 21 20 3 20 3 9"/><line x1="9" y1="20" x2="9" y2="12"/><line x1="15" y1="20" x2="15" y2="12"/><line x1="9" y1="12" x2="15" y2="12"/>
+        </svg>
+        <h3>Galpões e Coberturas</h3>
+        <p>Projeto estrutural para galpões industriais, coberturas em estrutura metálica, mezaninos e ampliações. Do esboço ao detalhamento final.</p>
+        <span class="service-tag">Estrutura Metálica</span>
+      </div>
+
+      <div class="service-card">
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+        </svg>
+        <h3>Consultoria Técnica</h3>
+        <p>Análise de projetos existentes, laudo de vistoria estrutural e suporte técnico para obras em andamento. Diagnóstico e solução para problemas de estrutura.</p>
+        <span class="service-tag">Laudo e Vistoria</span>
+      </div>
+
+      <div class="service-card">
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+        <h3>Projetos Remotos</h3>
+        <p>Atendimento 100% digital para todo o Brasil. Envio de plantas, arquivos e documentação por meios digitais. Reuniões por videochamada conforme necessidade.</p>
+        <span class="service-tag">Todo o Brasil</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- DIFERENCIAIS -->
+  <section id="diferenciais">
+    <span class="section-label">Por que eu?</span>
+    <h2>O que me diferencia</h2>
+    <p class="section-intro">Grandes escritórios de engenharia rejeitam projetos menores. Aqui, projetos menores são a especialidade.</p>
+    <div class="diff-grid">
+      <div class="diff-item">
+        <div class="diff-num">01</div>
+        <div class="diff-title">Projetos que outros não pegam</div>
+        <p class="diff-desc">Foco exclusivo em estruturas de pequeno e médio porte. Cada projeto recebe atenção que grandes escritórios reservam apenas para contratos milionários.</p>
+      </div>
+      <div class="diff-item">
+        <div class="diff-num">02</div>
+        <div class="diff-title">Documentação completa sempre</div>
+        <p class="diff-desc">Memorial de cálculo detalhado e ART em todo projeto — sem cobranças extras surpresa. O que você recebe é o que você precisa para aprovar na prefeitura ou no CREA.</p>
+      </div>
+      <div class="diff-item">
+        <div class="diff-num">03</div>
+        <div class="diff-title">Cálculo fundamentado em norma</div>
+        <p class="diff-desc">Dimensionamento rigoroso seguindo as normas ABNT vigentes. Estrutura segura, sem exagero de material e sem improvisos que comprometam a obra.</p>
+      </div>
+      <div class="diff-item">
+        <div class="diff-num">04</div>
+        <div class="diff-title">Comunicação direta</div>
+        <p class="diff-desc">Você fala diretamente com o engenheiro responsável — sem passar por secretárias, gerentes ou terceiros. Resposta rápida, linguagem clara, sem enrolação.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PORTFÓLIO -->
+  <section id="portfolio">
+    <div class="portfolio-header">
+      <div>
+        <span class="section-label">Trabalhos realizados</span>
+        <h2>Portfólio</h2>
+      </div>
+      <a href="#contato" class="btn-secondary" style="margin-bottom:4px">Quero um projeto assim</a>
+    </div>
+    <div class="portfolio-grid">
+      <div class="portfolio-item">
+        <div class="portfolio-placeholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><polygon points="3 9 12 2 21 9 21 20 3 20 3 9"/></svg>
+          <span>Foto do projeto aqui</span>
+        </div>
+        <div class="portfolio-overlay"><span class="portfolio-overlay-text">Galpão Industrial — Projeto Principal</span></div>
+      </div>
+      <div class="portfolio-item">
+        <div class="portfolio-placeholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="1"/></svg>
+          <span>Foto do projeto</span>
+        </div>
+        <div class="portfolio-overlay"><span class="portfolio-overlay-text">Cobertura Metálica</span></div>
+      </div>
+      <div class="portfolio-item">
+        <div class="portfolio-placeholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="1"/></svg>
+          <span>Foto do projeto</span>
+        </div>
+        <div class="portfolio-overlay"><span class="portfolio-overlay-text">Mezanino Estrutural</span></div>
+      </div>
+      <div class="portfolio-item">
+        <div class="portfolio-placeholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="1"/></svg>
+          <span>Foto do projeto</span>
+        </div>
+        <div class="portfolio-overlay"><span class="portfolio-overlay-text">Estrutura para Equipamento</span></div>
+      </div>
+    </div>
+    <p class="portfolio-note">As imagens dos projetos serão adicionadas pelo Samuel. Os placeholders acima marcam os espaços reservados.</p>
+  </section>
+
+  <!-- PROCESSO -->
+  <section id="processo">
+    <span class="section-label">Como funciona</span>
+    <h2>Do contato ao projeto entregue</h2>
+    <p class="section-intro">Processo simples, sem burocracia — do seu primeiro contato até o memorial de cálculo na sua mão.</p>
+    <div class="process-steps">
+      <div class="process-step">
+        <div class="step-dot"><span class="step-num">1</span></div>
+        <div class="step-title">Briefing</div>
+        <p class="step-desc">Você descreve a estrutura que precisa — dimensões, tipo de carga, localização e prazo.</p>
+      </div>
+      <div class="process-step">
+        <div class="step-dot"><span class="step-num">2</span></div>
+        <div class="step-title">Proposta</div>
+        <p class="step-desc">Orçamento detalhado com escopo, prazo de entrega e documentação incluída.</p>
+      </div>
+      <div class="process-step">
+        <div class="step-dot"><span class="step-num">3</span></div>
+        <div class="step-title">Cálculo</div>
+        <p class="step-desc">Desenvolvimento do projeto com análise estrutural completa conforme normas ABNT.</p>
+      </div>
+      <div class="process-step">
+        <div class="step-dot"><span class="step-num">4</span></div>
+        <div class="step-title">Entrega</div>
+        <p class="step-desc">Memorial de cálculo, plantas e ART entregues digitalmente. Suporte pós-entrega incluso.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTATO -->
+  <section id="contato">
+    <span class="section-label">Vamos conversar</span>
+    <h2>Solicite seu orçamento</h2>
+    <div class="contact-grid">
+      <div class="contact-left">
+        <h3>Projeto técnico com<br>resposta rápida.</h3>
+        <p>Preencha o formulário ou entre em contato diretamente pelo WhatsApp. Respondo todos os dias úteis em até 24 horas.</p>
+        <div class="contact-detail">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13.6a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 3h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 10.9a16 16 0 0 0 5.55 5.55l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 17z"/></svg>
+          <a href="https://wa.me/5547999999999?text=Ol%C3%A1%20Samuel%2C%20gostaria%20de%20um%20or%C3%A7amento!" target="_blank">(47) 9 9999-9999</a>
+        </div>
+        <div class="contact-detail">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <a href="mailto:samuel@email.com.br">samuel@email.com.br</a>
+        </div>
+        <div class="contact-detail">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>Atendimento remoto — Todo o Brasil</span>
+        </div>
+      </div>
+
+      <div>
+        <form class="contact-form" onsubmit="handleSubmit(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="nome">Nome</label>
+              <input type="text" id="nome" name="nome" placeholder="Seu nome" required />
+            </div>
+            <div class="form-group">
+              <label for="empresa">Empresa</label>
+              <input type="text" id="empresa" name="empresa" placeholder="Nome da empresa" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="email">E-mail</label>
+              <input type="email" id="email" name="email" placeholder="seu@email.com" required />
+            </div>
+            <div class="form-group">
+              <label for="telefone">WhatsApp</label>
+              <input type="tel" id="telefone" name="telefone" placeholder="(47) 9 9999-9999" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="tipo">Tipo de projeto</label>
+            <select id="tipo" name="tipo">
+              <option value="">Selecione...</option>
+              <option>Galpão industrial</option>
+              <option>Cobertura metálica</option>
+              <option>Mezanino</option>
+              <option>Estrutura para equipamento</option>
+              <option>Consultoria / Laudo</option>
+              <option>Outro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="mensagem">Descreva brevemente o projeto</label>
+            <textarea id="mensagem" name="mensagem" placeholder="Dimensões aproximadas, tipo de carga, cidade da obra, prazo..."></textarea>
+          </div>
+          <button type="submit" class="btn-submit">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Enviar Solicitação
+          </button>
+          <p class="form-note">Ou fale direto pelo <a href="https://wa.me/5547999999999" target="_blank" style="color:var(--spark);text-decoration:none">WhatsApp</a> — resposta mais rápida.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <a href="#hero" class="footer-logo">Samuel <span>Felipi</span></a>
+    <p class="footer-copy">© 2025 Samuel Felipi · Engenharia de Estruturas Metálicas · CREA-XX XXXXX-X</p>
+    <div class="footer-links">
+      <a href="#servicos">Serviços</a>
+      <a href="#portfolio">Portfólio</a>
+      <a href="#contato">Contato</a>
+    </div>
+  </footer>
+
+  <!-- WHATSAPP FLOAT -->
+  <a href="https://wa.me/5547999999999?text=Ol%C3%A1%20Samuel%2C%20gostaria%20de%20um%20or%C3%A7amento!" target="_blank" class="whatsapp-float" aria-label="Contato via WhatsApp">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+      <path d="M12 0C5.373 0 0 5.373 0 12c0 2.109.548 4.09 1.508 5.816L.057 23.25l5.578-1.462A11.95 11.95 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818c-1.907 0-3.686-.513-5.216-1.406l-.374-.222-3.311.869.883-3.23-.243-.392A9.805 9.805 0 0 1 2.182 12c0-5.42 4.398-9.818 9.818-9.818 5.42 0 9.818 4.398 9.818 9.818 0 5.42-4.398 9.818-9.818 9.818z"/>
+    </svg>
+  </a>
+
+  <script>
+    // Smooth active nav highlight
+    const sections = document.querySelectorAll('section[id]');
+    window.addEventListener('scroll', () => {
+      const scrollY = window.scrollY + 80;
+    });
+
+    // Form submit handler (placeholder — conectar ao Formspree ou similar)
+    function handleSubmit(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('.btn-submit');
+      const original = btn.innerHTML;
+      btn.innerHTML = '✓ Enviado! Entraremos em contato em breve.';
+      btn.style.background = '#2ecc71';
+      btn.disabled = true;
+      // TODO: integrar com Formspree, EmailJS ou webhook
+      // fetch('https://formspree.io/f/SEU_ID', { method: 'POST', body: new FormData(e.target) })
+      setTimeout(() => {
+        btn.innerHTML = original;
+        btn.style.background = '';
+        btn.disabled = false;
+        e.target.reset();
+      }, 4000);
+    }
+
+    // Fade-in on scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.service-card, .diff-item, .process-step, .portfolio-item').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(24px)';
+      el.style.transition = 'opacity .5s ease, transform .5s ease';
+      observer.observe(el);
+    });
+  </script>
+</body>
+</html>
